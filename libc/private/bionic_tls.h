@@ -117,7 +117,7 @@ extern int __set_tls(void *ptr);
 #    define __munge_tls(_v) (_v)
 #endif
 
-#    ifdef HAVE_ARM_TLS_REGISTER
+#    if defined(HAVE_ARM_TLS_REGISTER) && (!defined(__thumb__) || defined(__thumb2__))
  /* We can read the address directly from a coprocessor
   * register, which avoids touching the data cache
   * completely.
@@ -131,7 +131,7 @@ extern int __set_tls(void *ptr);
  /* The kernel provides the address of the TLS at a fixed
   * address of the magic page too.
   */
-#      define __get_tls() ( *((volatile void **) 0xffff0ff0) )
+#      define __get_tls() (*((volatile void* (*)(void))0xffff0fe0))()
 #    endif
 #  endif /* !LIBC_STATIC */
 #else /* !ARM */
